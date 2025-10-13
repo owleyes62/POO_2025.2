@@ -1,50 +1,76 @@
 package com.example.demo.controller;
 
+// Importa o modelo de dados e o serviço responsável pela lógica de negócio
 import com.example.demo.model.Usuario;
 import com.example.demo.service.UsuarioService;
+
+// Importações do Spring para lidar com injeção de dependência e respostas HTTP
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+// Importa classes utilitárias
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Controlador REST responsável por gerenciar os endpoints da entidade "Usuario".
+ * Ele expõe rotas HTTP (GET, POST, PUT, DELETE, PATCH) que interagem com o serviço UsuarioService.
+ */
 @RestController
-@RequestMapping("/api/usuarios")
-@CrossOrigin(origins = "*")
+@RequestMapping("/api") // Define o prefixo padrão para todas as rotas do controlador
+@CrossOrigin(origins = "*") // Permite requisições de qualquer origem (importante para integração com front-end)
 public class UsuarioController {
 
+    // Injeção automática da camada de serviço, que contém a lógica de negócio
     @Autowired
     private UsuarioService usuarioService;
 
-    @PostMapping
+    /**
+     * Cria um novo usuário no sistema.
+     */
+    @PostMapping("/criarUsuario")
     public ResponseEntity<Usuario> criarUsuario(@RequestBody Usuario usuario) {
         try {
+            // Chama o serviço para criar o usuário e retorna o objeto criado
             Usuario novoUsuario = usuarioService.criarUsuario(usuario);
+            // Retorna status HTTP 201 (Created) com o usuário no corpo da resposta
             return ResponseEntity.status(HttpStatus.CREATED).body(novoUsuario);
         } catch (IllegalArgumentException e) {
+            // Caso haja erro de validação, retorna 400 (Bad Request)
             return ResponseEntity.badRequest().build();
         }
     }
 
-    @GetMapping
+    /**
+     * Lista todos os usuários cadastrados.
+     */
+    @GetMapping("/listarTodos")
     public ResponseEntity<List<Usuario>> listarTodos() {
         List<Usuario> usuarios = usuarioService.listarTodos();
+        // Retorna 200 (OK) com a lista de usuários
         return ResponseEntity.ok(usuarios);
     }
 
-    @GetMapping("/{id}")
+    /**
+     * Busca um usuário pelo seu ID (UUID).
+     */
+    @GetMapping("/buscarUsuarioPorId/{id}")
     public ResponseEntity<Usuario> buscarPorId(@PathVariable UUID id) {
         try {
             Usuario usuario = usuarioService.buscarPorId(id);
             return ResponseEntity.ok(usuario);
         } catch (IllegalArgumentException e) {
+            // Retorna 404 (Not Found) se o usuário não existir
             return ResponseEntity.notFound().build();
         }
     }
 
-    @GetMapping("/username/{nomeUsuario}")
+    /**
+     * Busca um usuário pelo nome de usuário.
+     */
+    @GetMapping("/buscarUsuarioPorNome/{nomeUsuario}")
     public ResponseEntity<Usuario> buscarPorNomeUsuario(@PathVariable String nomeUsuario) {
         try {
             Usuario usuario = usuarioService.buscarPorNomeUsuario(nomeUsuario);
@@ -54,7 +80,10 @@ public class UsuarioController {
         }
     }
 
-    @GetMapping("/convite/{codigoConvite}")
+    /**
+     * Busca um usuário através de um código de convite (possivelmente usado para registro ou vinculação).
+     */
+    @GetMapping("/buscarUsuarioPorCodigoConvite/{codigoConvite}")
     public ResponseEntity<Usuario> buscarPorCodigoConvite(@PathVariable String codigoConvite) {
         try {
             Usuario usuario = usuarioService.buscarPorCodigoConvite(codigoConvite);
@@ -64,17 +93,24 @@ public class UsuarioController {
         }
     }
 
-    @PutMapping("/{id}")
+    /**
+     * Atualiza os dados de um usuário existente.
+     */
+    @PutMapping("/atualizarUsuario/{id}")
     public ResponseEntity<Usuario> atualizarUsuario(@PathVariable UUID id, @RequestBody Usuario usuario) {
         try {
             Usuario usuarioAtualizado = usuarioService.atualizarUsuario(id, usuario);
             return ResponseEntity.ok(usuarioAtualizado);
         } catch (IllegalArgumentException e) {
+            // Retorna 400 caso os dados sejam inválidos ou o usuário não exista
             return ResponseEntity.badRequest().build();
         }
     }
 
-    @PatchMapping("/{id}/xp")
+    /**
+     * Adiciona pontos de experiência (XP) a um usuário específico.
+     */
+    @PatchMapping("/adicionarXP/{id}/xp")
     public ResponseEntity<Usuario> adicionarXp(@PathVariable UUID id, @RequestParam int xp) {
         try {
             Usuario usuario = usuarioService.adicionarXp(id, xp);
@@ -84,12 +120,17 @@ public class UsuarioController {
         }
     }
 
-    @DeleteMapping("/{id}")
+    /**
+     * Deleta um usuário pelo seu ID.
+     */
+    @DeleteMapping("/deletarUsuario/{id}")
     public ResponseEntity<Void> deletarUsuario(@PathVariable UUID id) {
         try {
             usuarioService.deletarUsuario(id);
+            // Retorna 204 (No Content) indicando sucesso sem corpo de resposta
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
+            // Caso o usuário não exista
             return ResponseEntity.notFound().build();
         }
     }
