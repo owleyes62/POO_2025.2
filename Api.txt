@@ -1,0 +1,10 @@
+🧩 Endpoints do UsuarioController
+Método	Endpoint	Parâmetros	Descrição
+POST	/api/usuarios	    @RequestBody Usuario usuario	Cria um novo usuário.
+GET	    /api/usuarios	—	Lista todos os usuários.
+GET	    /api/usuarios/{id}	@PathVariable UUID id	Busca um usuário pelo ID.
+GET	    /api/usuarios/username/{nomeUsuario}	@PathVariable String nomeUsuario	Busca um usuário pelo nome de usuário (username).
+GET	    /api/usuarios/convite/{codigoConvite}	@PathVariable String codigoConvite	Busca um usuário pelo código de convite.
+PUT	    /api/usuarios/{id}	@PathVariable UUID id, @RequestBody Usuario usuario	Atualiza todas as informações de um usuário existente.
+PATCH	/api/usuarios/{id}/xp	@PathVariable UUID id, @RequestParam int xp	Adiciona experiência (XP) ao usuário.
+DELETE	/api/usuarios/{id}	@PathVariable UUID id	Deleta um usuário pelo ID.
